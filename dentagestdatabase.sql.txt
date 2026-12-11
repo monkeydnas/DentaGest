@@ -116,3 +116,29 @@ Query OK, 0 rows affected (0.005 sec)
 
 mysql> DELETE FROM users WHERE username = 'sec123';
 Query OK, 0 rows affected (0.007 sec)
+
+mysql> CREATE TABLE ACTE(
+    -> idActe INT AUTO_INCREMENT PRIMARY KEY,
+    ->     libelle VARCHAR(100) NOT NULL,
+    ->     description TEXT,
+    ->     prix DOUBLE NOT NULL,
+    ->     idConsultation INT NOT NULL,
+    ->     CONSTRAINT fk_acte_consultation FOREIGN KEY (idConsultation) REFERENCES consultations(idConsultation) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.695 sec)
+
+
+mysql> CREATE TABLE certificate(
+    -> idCertificat INT AUTO_INCREMENT PRIMARY KEY,
+    ->     dateEmission DATE NOT NULL,
+    ->     dureeRepos INT NOT NULL,
+    ->     motif VARCHAR(255) NOT NULL,
+    ->     observations TEXT,
+    ->     idPatient INT NOT NULL,
+    ->     idDentiste INT NOT NULL,
+    ->     idConsultation INT NOT NULL,
+    ->     CONSTRAINT fk_cert_patient FOREIGN KEY (idPatient) REFERENCES patients(idPatient) ON DELETE CASCADE,
+    ->     CONSTRAINT fk_cert_dentiste FOREIGN KEY (idDentiste) REFERENCES users(idUser),
+    ->     CONSTRAINT fk_cert_consultation FOREIGN KEY (idConsultation) REFERENCES consultations(idConsultation) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.831 sec)
