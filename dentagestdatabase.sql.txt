@@ -1,0 +1,118 @@
+mysql> CREATE DATABASE DentaGestDatabase;
+Query OK, 1 row affected (0.191 sec)
+
+mysql> USE DentaGestDatabase;
+Database changed
+
+mysql> CREATE TABLE users (
+    ->     idUser INT AUTO_INCREMENT PRIMARY KEY,
+    ->     nom VARCHAR(60) NOT NULL,
+    ->     prenom VARCHAR(60) NOT NULL,
+    ->     username VARCHAR(60) NOT NULL UNIQUE,
+    ->     motPasse VARCHAR(255) NOT NULL,
+    ->     role VARCHAR(30) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.422 sec)
+
+mysql> CREATE TABLE patients (
+    ->     idPatient INT AUTO_INCREMENT PRIMARY KEY,
+    ->     nom VARCHAR(60) NOT NULL,
+    ->     prenom VARCHAR(60) NOT NULL,
+    ->     telephone VARCHAR(25) NOT NULL,
+    ->     adresse VARCHAR(255),
+    ->     dateNaissance DATE,
+    ->     idDentiste INT,
+    ->     CONSTRAINT fk_patient_dentiste FOREIGN KEY (idDentiste) REFERENCES users(idUser) ON DELETE SET NULL
+    -> );
+Query OK, 0 rows affected (0.396 sec)
+
+mysql> CREATE TABLE rendez_vous (
+    ->     idRendezVous INT AUTO_INCREMENT PRIMARY KEY,
+    ->     date DATE NOT NULL,
+    ->     heure VARCHAR(20) NOT NULL,
+    ->     motif VARCHAR(255),
+    ->     statut VARCHAR(40) NOT NULL,
+    ->     idPatient INT NOT NULL,
+    ->     idSecretaire INT,
+    ->     CONSTRAINT fk_rdv_patient FOREIGN KEY (idPatient) REFERENCES patients(idPatient) ON DELETE CASCADE,
+    ->     CONSTRAINT fk_rdv_secretaire FOREIGN KEY (idSecretaire) REFERENCES users(idUser) ON DELETE SET NULL
+    -> );
+Query OK, 0 rows affected (0.464 sec)
+
+mysql> CREATE TABLE consultations (
+    ->     idConsultation INT AUTO_INCREMENT PRIMARY KEY,
+    ->     date DATE NOT NULL,
+    ->     motif VARCHAR(255),
+    ->     diagnostic TEXT,
+    ->     description TEXT,
+    ->     prix DOUBLE NOT NULL DEFAULT 0.0,
+    ->     idPatient INT NOT NULL,
+    ->     idDentiste INT NOT NULL,
+    ->     idRendezVous INT UNIQUE,
+    ->     CONSTRAINT fk_consult_patient FOREIGN KEY (idPatient) REFERENCES patients(idPatient) ON DELETE CASCADE,
+    ->     CONSTRAINT fk_consult_dentiste FOREIGN KEY (idDentiste) REFERENCES users(idUser) ON DELETE RESTRICT,
+    ->     CONSTRAINT fk_consult_rdv FOREIGN KEY (idRendezVous) REFERENCES rendez_vous(idRendezVous) ON DELETE SET NULL
+    -> );
+Query OK, 0 rows affected (0.486 sec)
+mysql> CREATE TABLE ordonnances (
+    ->     idOrdonnance INT AUTO_INCREMENT PRIMARY KEY,
+    ->     date DATE NOT NULL,
+    ->     medicament VARCHAR(255) NOT NULL,
+    ->     posologie VARCHAR(255) NOT NULL,
+    ->     duree VARCHAR(100),
+    ->     instructions TEXT,
+    ->     idPatient INT NOT NULL,
+    ->     idConsultation INT NOT NULL,
+    ->     CONSTRAINT fk_ord_patient FOREIGN KEY (idPatient) REFERENCES patients(idPatient) ON DELETE CASCADE,
+    ->     CONSTRAINT fk_ord_consult FOREIGN KEY (idConsultation) REFERENCES consultations(idConsultation) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.412 sec)
+
+mysql> CREATE TABLE factures (
+    ->     idFacture INT AUTO_INCREMENT PRIMARY KEY,
+    ->     date DATE NOT NULL,
+    ->     montant DOUBLE NOT NULL,
+    ->     descriptionFacture TEXT,
+    ->     statut VARCHAR(40) NOT NULL,
+    ->     modeReglement VARCHAR(50),
+    ->     idConsultation INT NOT NULL UNIQUE,
+    ->     idPatient INT NOT NULL,
+    ->     idSecretaire INT,
+    ->     CONSTRAINT fk_facture_consult FOREIGN KEY (idConsultation) REFERENCES consultations(idConsultation) ON DELETE CASCADE,
+    ->     CONSTRAINT fk_facture_patient FOREIGN KEY (idPatient) REFERENCES patients(idPatient) ON DELETE CASCADE,
+    ->     CONSTRAINT fk_facture_secretaire FOREIGN KEY (idSecretaire) REFERENCES users(idUser) ON DELETE SET NULL
+    -> );
+Query OK, 0 rows affected (0.468 sec)
+
+//quick tests 
+mysql> SHOW TABLES;
++-----------------------------+
+| Tables_in_dentagestdatabase |
++-----------------------------+
+| consultations               |
+| factures                    |
+| ordonnances                 |
+| patients                    |
+| rendez_vous                 |
+| users                       |
++-----------------------------+
+6 rows in set (0.060 sec)
+
+//Insert test 
+mysql> INSERT INTO users (nom, prenom, username, motPasse, role) VALUES
+    -> ('Driss', 'Moumen', 'admin', 'admin123', 'ADMINISTRATEUR'),
+    -> ('Houass', 'Anas', 'dr.Anas', 'dent123', 'DENTISTE'),
+    -> ('Ghassan', 'Mohammed', 'sec.Ghassan', 'sec123', 'SECRETAIRE');
+Query OK, 3 rows affected (0.191 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+//Delete test
+
+mysql> DELETE FROM users WHERE username = 'admin123';
+Query OK, 0 rows affected (0.066 sec)
+
+mysql> DELETE FROM users WHERE username = 'dent123';
+Query OK, 0 rows affected (0.005 sec)
+
+mysql> DELETE FROM users WHERE username = 'sec123';
+Query OK, 0 rows affected (0.007 sec)
